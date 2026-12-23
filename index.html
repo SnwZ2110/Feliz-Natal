@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Um presente pra Gabi</title>
+<meta name="claude:search" content="Um presente de Natal interativo em português para Gabi, com quatro brincadeiras: desembaçar uma janela, ligar estrelas, segurar um abraço e sacudir um globo de neve. Ao abrir todas, aparece uma carta longa e carinhosa.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dfe9f7;--ink:#17264a;--card:#fff;--red:#c92f4b;--gold:#f2c14e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101d40;--ink:#eef3ff;--card:#1b2c5c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101d40;--ink:#eef3ff;--card:#1b2c5c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.5 "Bricolage Grotesque",system-ui,sans-serif;text-align:center}
+main{max-width:30rem;margin:auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:2.3rem;line-height:1.05}
+section{background:var(--card);border-radius:24px;padding:1.5rem 1rem;margin:2rem 0}
+h2{margin:0 0 .25rem}
+button{font:inherit;cursor:pointer;background:var(--red);color:#fff;border:0;border-radius:99px;padding:.7rem 1.3rem;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.win{position:relative;height:13rem;border:10px solid #8a5a3b;border-radius:16px;overflow:hidden;display:grid;place-content:center;background:#17264a;color:#fff;font:700 1.8rem/1.2 Caveat,cursive;padding:1rem}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.sky{position:relative;height:17rem;background:#0b1433;border-radius:16px}
+.sky svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f2c14e;stroke-width:.8}
+.sky button{position:absolute;transform:translate(-50%,-50%);width:2.6rem;height:2.6rem;padding:0;background:none;color:#f2c14e;font-weight:700}
+.meter{height:1rem;background:#8884;border-radius:9px;overflow:hidden;margin:1rem 0}
+.meter i{display:block;height:100%;width:0;background:var(--red)}
+#hug{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#globe{width:12rem;height:12rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fb4ee,#22407e);font-size:4.5rem;padding:0;margin:.5rem}
+.shake{animation:s .5s}
+@keyframes s{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.msg{font:700 1.5rem/1.25 Caveat,cursive;min-height:2em}
+#letter{font:500 1.5rem/1.35 Caveat,cursive;text-align:left;background:#fffdf7;color:#17264a}
+.flake{position:fixed;top:-5vh;pointer-events:none;color:#fff;text-shadow:0 0 3px #5575b5;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(3rem,112vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.flake{display:none}.shake{animation:none}}
+[hidden]{display:none!important}
+#path{display:flex;justify-content:center;gap:.6rem;font-size:1.6rem}
+#path span{opacity:.35}#path .on{opacity:1;transform:scale(1.25)}
+.gift{animation:in .8s}@keyframes in{from{opacity:0;transform:scale(.9)}}
+dialog{border:3px solid var(--gold);border-radius:24px;background:#fffdf7;color:#17264a;max-width:20rem;text-align:center;font:700 1.8rem/1.25 Caveat,cursive;animation:in .8s}
+dialog::backdrop{background:#0b1433d9}
+#env{font-size:6rem;background:none;color:inherit;animation:shake 1.6s infinite}
+#env small{display:block;font-size:1rem}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+#letter p{animation:in 1s both}
+#lights{text-align:center}#lights button{background:none;font-size:2.4rem;filter:grayscale(1)}#lights button.lit{filter:drop-shadow(0 0 10px #f2c14e)}
+.gift{position:relative;overflow:hidden}
+canvas{transition:opacity 1.2s}
+.praise{animation:in .8s}.next{animation:in .6s 1s both}
+#bears{--v:0;height:6rem;display:flex;justify-content:center;align-items:center;font-size:4rem;position:relative}
+#bears span{transform:translateX(calc((1 - var(--v))*-4rem));transition:transform .15s}
+#bears span:last-child{transform:translateX(calc((1 - var(--v))*4rem)) scaleX(-1)}
+#bears b{position:absolute;font-size:2rem;top:0;opacity:var(--v)}
+.won #bears b{animation:beat 1s infinite}
+@keyframes beat{15%,45%{transform:scale(1.6)}30%{transform:scale(1)}}
+.gift:nth-of-type(3).won{animation:squeeze 2.4s ease-in-out 2;box-shadow:inset 0 0 60px #f2a14e99}
+@keyframes squeeze{40%,60%{transform:scale(.94);border-radius:60px}}
+.gift:nth-of-type(3).won:before,.gift:nth-of-type(3).won:after{content:"";position:absolute;top:8%;bottom:8%;width:45%;border:14px solid #b97a52;pointer-events:none;animation:arm 1.6s ease-out both}
+.gift:nth-of-type(3).won:before{left:0;border-right:0;border-left-width:14px;border-radius:100% 0 0 100%/50% 0 0 50%;opacity:.5;--x:-100%}
+.gift:nth-of-type(3).won:after{right:0;border-left:0;border-radius:0 100% 100% 0/0 50% 50% 0;opacity:.5;--x:100%}
+@keyframes arm{from{transform:translateX(var(--x))}}
+.won .sky svg{fill:#c92f4b;animation:beat 1.4s infinite;transform-origin:center}
+.won #globe{background:radial-gradient(circle,#ffe29a,#c92f4b);box-shadow:0 0 40px #f2c14e}
+.gift>*{position:relative;z-index:1}.gift:before,.gift:after{z-index:0}
+#love{text-align:center;margin-top:2rem;animation:in 1s}
+#love h2{font:700 6rem/.95 "Bricolage Grotesque",sans-serif;color:#c92f4b;text-shadow:4px 4px 0 #f2c14e;animation:beat 1.2s infinite;margin:2rem 0}
+.giant{font-size:9rem;line-height:1.2;animation:beat 1s infinite}
+.big{font-weight:700;font-size:1.8rem}
+.boom{position:fixed;left:50%;top:50%;pointer-events:none;z-index:5;animation:boom 1.8s ease-out forwards}
+@keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(360deg) scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.boom{display:none}#love *{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Feliz Natal, Gabi ❤️</h1>
+<p>O Papai Noel tava muito ocupado, então eu organizei essa entrega. São <b>quatro presentes e uma carta secreta</b>. A carta só destranca quando você abrir os quatro.</p><nav id="path" aria-label="Progresso"><span>🎁</span><span>🎁</span><span>🎁</span><span>🎁</span><span>🔒💌</span></nav><p hidden></p>
+
+<section class="gift" hidden><h2>1. A janela embaçada</h2><p>Tá frio do lado de fora. Passa o dedo no vidro pra ver o que escrevi.</p>
+<div class="win"><span>Se eu pudesse, tava batendo aí na sua janela agora 🥺</span><canvas id="c" aria-hidden="true"></canvas></div>
+<p><button id="clear">Desembaçar tudo</button></p></section>
+
+<section class="gift" hidden><h2>2. Uma constelação</h2><p>Liga as estrelas na ordem, do 1 ao 8.</p>
+<div class="sky"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="line"/></svg></div>
+<p class="msg" id="m2" aria-live="polite"></p></section>
+
+<section class="gift" hidden><h2>3. Abraço à distância</h2><p>Segura o botão. Abraço bom não pode ser com pressa.</p>
+<div id="bears"><span>🧸</span><b>❤️</b><span>🧸</span></div><div class="meter"><i id="fill"></i></div><button id="hug">Segurar o abraço 🤗</button>
+<p class="msg" id="m3" aria-live="polite"></p></section>
+
+<section class="gift" hidden><h2>4. Globo de neve</h2><p>Sacode (tocando) várias vezes. Cada sacudida solta um recadinho.</p>
+<button id="globe" aria-label="Sacudir o globo">🏡</button><p class="msg" id="m4" aria-live="polite"></p></section>
+
+
+
+<section class="gift" id="final" hidden>
+<h2>A última surpresa</h2><p>Essa é a mais importante de todas.</p>
+<button id="env">💌<small>Toca pra romper o selo</small></button>
+<div id="letter" hidden>
+<p>Gabi,</p>
+<p>Antes de qualquer coisa: você é incrível. E não tô falando só de ser linda, que você é, e muito. É o seu jeito. É como as coisas ficam melhores quando têm você no meio. Acho que você nem percebe o tanto que ilumina, e é uma das coisas mais bonitas em você.</p>
+<p>Eu queria estar aí. Queria te entregar um presente mal embrulhado, roubar um pedaço da sua sobremesa e ficar conversando besteira até ficar tarde demais. Como não vai dar, juntei neve, estrelas e um abraço que demora a carregar, tudo pensando em você.</p>
+<p>E você já sabe o que eu vou falar, porque eu vivo falando: você merece descansar. De verdade. Sem culpa, sem pensar no que falta fazer. Você se esforça, e merece parar um pouco e ser cuidada.</p>
+<p>Espero que você conquiste tudo o que almeja. Cada plano, cada sonho, até os que você ainda só pensa baixinho. Eu acredito em você, e quero estar por perto pra comemorar cada um.</p>
+<p>Um dia eu quero poder viver tudo isso ao seu lado. Não só as datas grandes, mas os dias comuns também.</p>
+<p>E tomara que na próxima Páscoa, no próximo Natal e no próximo Ano Novo eu possa estar com você, vivendo cada um e criando memórias que a gente vai ficar relembrando depois.</p>
+<p>Feliz Natal. Tô com saudade, daquele tamanho que não cabe em caixa nenhuma.</p>
+<p>Com todo o meu carinho ❤️</p>
+<p>P.S.: tem três luzinhas aqui embaixo. Acende.</p>
+<div id="lights"><button data-t="Páscoa: eu escondendo chocolate e você achando que é fácil.">🐣</button><button data-t="Natal: nós dois no mesmo sofá, sem precisar de tela nenhuma.">🎄</button><button data-t="Ano Novo: a contagem regressiva, e eu olhando pra você em vez dos fogos.">🎆</button></div>
+<p id="wish" aria-live="polite"></p>
+<div id="love" hidden><div class="giant">💖</div><h2>EU<br>TE<br>AMO</h2><p class="big">MUITO. MUITÃO. UM TANTÃO ASSIM ⟵——————⟶</p><p>Minha vida é melhor com você. Muito melhor. Ridiculamente melhor. Tipo: antes era pisca-pisca queimado, com você é a cidade inteira acesa ✨</p><p class="big">Te amo hoje, na Páscoa, no Natal, no Ano Novo e até numa terça-feira sem graça 💘</p><button id="more">Mais amor!!! 💥</button></div>
+</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),done=new Set();
+const gifts=document.querySelectorAll('.gift'),marks=document.querySelectorAll('#path span');
+const praise=['','Janela limpa. E mesmo com o vidro embaçado, eu reconheceria você de longe ✨','Um coração no céu. Combina com você, que brilha sem fazer esforço 🌟','Sentiu? Esse abraço tava guardado fazia tempo. Fica nele mais um pouquinho 🫂','Cinco recadinhos, e ainda faltou dizer o principal… ele tá na carta 💌'];
+let step=0,ac;
+function show(i){gifts.forEach((g,j)=>g.hidden=i!=j);marks.forEach((m,j)=>{m.className=j<=i?'on':'';if(j<i)m.textContent='💖'});if(i==4)marks[4].textContent='💌';if(i)gifts[i].scrollIntoView({behavior:'smooth'})}
+function chime(){try{ac=ac||new AudioContext();[523,659,784,1047].forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.16;o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+1)})}catch(e){}}
+function hearts(){for(let i=0;i<30;i++){flake(true);document.body.lastChild.textContent=['❤️','✨','💖'][i%3]}}
+function party(n,g){g.classList.add('won');
+if(n==1){c.style.opacity=0;$('clear').hidden=true}
+if(n==3){h.hidden=true;navigator.vibrate&&navigator.vibrate([90,120,90,500,90,120,90])}
+if(n==4){$('globe').textContent='💞'}}
+function win(n){if(done.has(n))return;done.add(n);setTimeout(()=>{const g=gifts[n-1];party(n,g);chime();hearts();
+const t=document.createElement('p');t.className='msg praise';t.textContent=praise[n];
+const b=document.createElement('button');b.className='next';b.textContent=n<4?`Próximo presente (${n+1} de 4) 🎁`:'Abrir a carta secreta 💌';b.onclick=()=>{b.remove();show(n)};g.append(t,b)},n==3?300:1500)}
+show(0);
+$('env').onclick=()=>{$('env').hidden=true;$('letter').hidden=false;document.querySelectorAll('#letter>p').forEach((p,i)=>p.style.animationDelay=i*.6+'s');chime();hearts()};
+document.querySelectorAll('#lights button').forEach(b=>b.onclick=()=>{b.className='lit';$('wish').textContent=b.dataset.t;chime();
+if($('love').hidden&&document.querySelectorAll('#lights .lit').length==3)setTimeout(()=>{$('love').hidden=false;$('love').scrollIntoView({behavior:'smooth'});boom()},2500)});
+function boom(){chime();hearts();navigator.vibrate&&navigator.vibrate([100,80,100,80,400]);for(let w=0;w<3;w++)setTimeout(()=>{for(let i=0;i<30;i++){const e=document.createElement('span'),a=Math.random()*6.3,r=100+Math.random()*300;e.className='boom';e.textContent=['❤️','💖','🎆','✨','😘','💘'][i%6];e.style.cssText=`font-size:${1+Math.random()*2}rem;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;e.onanimationend=()=>e.remove();document.body.append(e)}},w*600)}
+$('more').onclick=boom;
+// janela
+const c=$('c'),x=c.getContext('2d');c.width=300;c.height=150;x.fillStyle='#cfdcec';x.fillRect(0,0,300,150);x.globalCompositeOperation='destination-out';
+let wiped=0;
+function wipe(e){const r=c.getBoundingClientRect();x.beginPath();x.arc((e.clientX-r.left)*300/r.width,(e.clientY-r.top)*150/r.height,20,0,7);x.fill();if(++wiped==40)win(1)}
+c.onpointerdown=wipe;c.onpointermove=e=>{if(e.buttons)wipe(e)};
+$('clear').onclick=()=>{x.fillRect(0,0,300,150);win(1)};
+// estrelas
+const pts=[[50,32],[68,16],[87,32],[79,58],[50,85],[21,58],[13,32],[32,16]];let next=0;
+pts.forEach(([a,b],i)=>{const s=document.createElement('button');s.textContent='★'+(i+1);s.style.cssText=`left:${a}%;top:${b}%`;s.onclick=()=>{if(i!=next)return;next++;s.style.color='#fff';const p=pts.slice(0,next);if(next==8){p.push(pts[0]);$('m2').textContent='Até o céu concordou: você é muito especial.';win(2)}$('line').setAttribute('points',p.join(' '))};document.querySelector('.sky').append(s)});
+// abraço
+let v=0,t;const h=$('hug');
+function go(){if(t)return;t=setInterval(()=>{v=Math.min(100,v+2);$('fill').style.width=v+'%';$('bears').style.setProperty('--v',v/100);$('m3').textContent=v<40?'Chegando pertinho…':v<100?'Apertando mais um pouco…':'Agora fecha os olhos um segundinho. Esse aperto é meu. Se eu tivesse aí, não ia soltar tão cedo: ia te deixar descansar a cabeça em mim até o mundo ficar quietinho. 🫂';if(v==100){stop();win(3)}},90)}
+function stop(){clearInterval(t);t=0;if(v<100&&v){v=0;$('fill').style.width=0;$('bears').style.setProperty('--v',0);$('m3').textContent='Ei, soltou cedo! De novo.'}}
+h.onpointerdown=go;h.onpointerup=h.onpointerleave=h.onpointercancel=stop;h.oncontextmenu=e=>e.preventDefault();
+h.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();go()}};h.onkeyup=stop;
+// globo
+const notes=['Seu sorriso ganha de qualquer pisca-pisca.','Guardei o último chocolate pra você (em pensamento).','O mundo fica mais quentinho com você nele.','Se saudade fosse neve, a neve aqui ia bater no teto.','Você é meu presente favorito de ter por perto.'];
+let k=0;const g=$('globe');
+g.onclick=()=>{g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');$('m4').textContent=`(${k%5+1} de 5) ${notes[k%5]}`;for(let i=0;i<8;i++)flake(true);if(++k==5)win(4)};
+function flake(burst){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.style.cssText=`left:${Math.random()*100}vw;font-size:${.6+Math.random()}rem;animation-duration:${burst?3+Math.random()*3:7+Math.random()*9}s;animation-delay:${burst?0:-Math.random()*16}s`;if(burst){f.style.animationIterationCount=1;f.onanimationend=()=>f.remove()}document.body.append(f)}
+for(let i=0;i<24;i++)flake();
+</script>
+</body>
+</html>
